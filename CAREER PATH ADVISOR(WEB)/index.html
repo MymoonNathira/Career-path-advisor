@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career Path Advisor</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #2b2b2b;
+        }
+
+        form {
+            max-width: 650px;
+            margin: 0 auto;
+            background-color: #ffffffd9;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        fieldset {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+        }
+
+        legend {
+            font-weight: bold;
+            color: #4a148c;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+
+        input[type="radio"] {
+            accent-color: #6a1b9a;
+            transform: scale(1.1);
+            margin-right: 8px;
+        }
+
+        input[type="submit"] {
+            background: linear-gradient(135deg, #6a1b9a, #8e24aa);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            display: block;
+            margin: 20px auto 0;
+            transition: all 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background: linear-gradient(135deg, #8e24aa, #ab47bc);
+            transform: scale(1.05);
+        }
+
+        .courses {
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: #ffffffd9;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            display: none;
+            animation: fadeIn 0.8s ease forwards;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        #result ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        #result li {
+            background-color: #f3e5f5;
+            margin: 8px 0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        #result li:hover {
+            background-color: #e1bee7;
+            transform: translateX(5px);
+        }
+
+        /* --- Popup Box --- */
+        .popup {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .popup-content {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            width: 400px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        .popup-content h3 {
+            color: #6a1b9a;
+            margin-bottom: 10px;
+        }
+
+        .popup-content p {
+            line-height: 1.6;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #6a1b9a;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .close-btn:hover {
+            background: #ab47bc;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌟 Career Path Advisor 🌟</h1>
+    <h2>Choose your Interest & Goal to discover the best courses</h2>
+
+    <form id="careerForm">
+        <fieldset>
+            <legend>Choose your Interest</legend>
+            <label><input type="radio" name="interest" value="engineering" required> Engineering</label>
+            <label><input type="radio" name="interest" value="medical"> Medical / Health</label>
+            <label><input type="radio" name="interest" value="arts"> Arts / Design</label>
+            <label><input type="radio" name="interest" value="commerce"> Commerce / Business</label>
+            <label><input type="radio" name="interest" value="law"> Law / Science / Sports</label>
+        </fieldset>
+
+        <fieldset>
+            <legend>Choose your Goal</legend>
+            <label><input type="radio" name="goal" value="technology" required> Technology / IT / Engineering Work</label>
+            <label><input type="radio" name="goal" value="helping"> Helping People</label>
+            <label><input type="radio" name="goal" value="creative"> Creative Work / Arts</label>
+            <label><input type="radio" name="goal" value="business"> Business / Finance</label>
+            <label><input type="radio" name="goal" value="research"> Research / Science</label>
+            <label><input type="radio" name="goal" value="sports"> Sports / Physical Activities</label>
+        </fieldset>
+
+        <input type="submit" value="✨ Show Recommended Courses ✨">
+    </form>
+
+    <div class="courses" id="courseList">
+        <h2>🎯 Recommended Courses / Careers</h2>
+        <div id="result"></div>
+    </div>
+
+    <!-- Popup Box -->
+    <div class="popup" id="popupBox">
+        <div class="popup-content">
+            <button class="close-btn" id="closePopup">×</button>
+            <h3 id="courseTitle"></h3>
+            <p id="courseInfo"></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('careerForm');
+        const courseList = document.getElementById('courseList');
+        const result = document.getElementById('result');
+        const popup = document.getElementById('popupBox');
+        const courseTitle = document.getElementById('courseTitle');
+        const courseInfo = document.getElementById('courseInfo');
+        const closePopup = document.getElementById('closePopup');
+
+        // Course data + info
+        const courses = {
+            "Computer Science Engineering (CSE)": "Focuses on programming, algorithms, and system design. Skills: Java, Python, Data Structures.",
+            "Information Technology (IT)": "Covers software systems, databases, and networking. Skills: Web development, SQL, Cybersecurity.",
+            "Electronics & Communication (ECE)": "Deals with circuits, embedded systems, and communication. Skills: IoT, VLSI, Signal Processing.",
+            "Mechanical Engineering": "Designs and builds machines. Skills: CAD, Thermodynamics, Manufacturing processes.",
+            "AI / ML Engineer": "Works on artificial intelligence and data learning models. Skills: Python, TensorFlow, Data Science.",
+
+            "Doctor / MBBS": "Treats patients and diagnoses illnesses. Skills: Medical knowledge, empathy, clinical practice.",
+            "Nurse": "Provides patient care and supports doctors. Skills: Compassion, communication, medical care.",
+            "Physiotherapist": "Helps patients recover physical movement. Skills: Anatomy, exercise therapy.",
+            "Nutritionist": "Advises on diet and health. Skills: Nutrition science, diet planning.",
+            "Pharmacist": "Manages medicines and prescriptions. Skills: Chemistry, patient safety.",
+
+            "Graphic Designer": "Creates visual concepts. Skills: Photoshop, Illustrator, creativity.",
+            "Fashion Designer": "Designs clothing and fashion accessories. Skills: Sketching, textile knowledge.",
+            "Animator": "Brings images to life. Skills: Animation software, drawing.",
+            "Interior Designer": "Designs functional interior spaces. Skills: Aesthetics, 3D modeling.",
+            "Music Composer": "Creates and produces music. Skills: Music theory, audio editing.",
+
+            "Accountant": "Manages finances and taxes. Skills: Accounting software, math accuracy.",
+            "Business Analyst": "Analyzes business needs. Skills: Excel, analytics, communication.",
+            "Entrepreneur": "Runs own business. Skills: Leadership, finance, innovation.",
+            "Marketing Manager": "Promotes brands and products. Skills: Social media, marketing strategy.",
+            "HR Manager": "Manages hiring and employee welfare. Skills: Communication, HR policies.",
+
+            "Lawyer": "Represents clients in legal matters. Skills: Law knowledge, reasoning.",
+            "Research Scientist": "Conducts experiments and studies. Skills: Lab work, analysis.",
+            "Environmental Scientist": "Studies pollution and sustainability. Skills: Ecology, data collection.",
+            "Sports Coach": "Trains athletes to perform. Skills: Motivation, physical fitness.",
+            "Journalist": "Reports and writes news. Skills: Writing, communication, investigation."
+        };
+
+        const interestCourses = {
+            engineering: ["Computer Science Engineering (CSE)", "Information Technology (IT)", "Electronics & Communication (ECE)", "Mechanical Engineering", "AI / ML Engineer"],
+            medical: ["Doctor / MBBS", "Nurse", "Physiotherapist", "Nutritionist", "Pharmacist"],
+            arts: ["Graphic Designer", "Fashion Designer", "Animator", "Interior Designer", "Music Composer"],
+            commerce: ["Accountant", "Business Analyst", "Entrepreneur", "Marketing Manager", "HR Manager"],
+            law: ["Lawyer", "Research Scientist", "Environmental Scientist", "Sports Coach", "Journalist"]
+        };
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const interest = document.querySelector('input[name="interest"]:checked').value;
+            const goal = document.querySelector('input[name="goal"]:checked').value;
+
+            let matchedCourses = [];
+
+            if (interest === "engineering" && goal === "technology") matchedCourses = interestCourses.engineering;
+            else if (interest === "medical" && goal === "helping") matchedCourses = interestCourses.medical;
+            else if (interest === "arts" && goal === "creative") matchedCourses = interestCourses.arts;
+            else if (interest === "commerce" && goal === "business") matchedCourses = interestCourses.commerce;
+            else if (interest === "law" && goal === "research") matchedCourses = interestCourses.law;
+
+            if (matchedCourses.length > 0) {
+                result.innerHTML = "<ul>" + matchedCourses.map(c => `<li onclick="showInfo('${c}')">${c}</li>`).join('') + "</ul>";
+            } else {
+                result.innerHTML = "<p>No exact match found. Try a different combination.</p>";
+            }
+
+            courseList.style.display = "block";
+            courseList.scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Show popup when course clicked
+        function showInfo(course) {
+            courseTitle.innerText = course;
+            courseInfo.innerText = courses[course] || "Information not available.";
+            popup.style.display = "flex";
+        }
+
+        // Close popup
+        closePopup.addEventListener('click', () => popup.style.display = "none");
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup) popup.style.display = "none";
+        });
+    </script>
+</body>
+</html>
